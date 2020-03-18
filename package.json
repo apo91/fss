@@ -1,0 +1,15 @@
+{
+  "name": "fss",
+  "version": "1.0.0",
+  "description": "freesound scraper",
+  "main": "./src/scrape.mjs",
+  "scripts": {
+    "start": "node --experimental-modules ./src/scrape.mjs",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "puppeteer": "^2.1.1"
+  }
+}
