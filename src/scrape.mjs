@@ -79,9 +79,9 @@ const saveBufferToFile = async (strbuf, targetFile) => {
       console.log(`- Filepath: "${filepath}"`);
       if (fs.existsSync(filepath)) {
         console.log(`- File already exists, quitting`);
-        samplePage.close();
-        page.close();
-        browser.close();
+        await samplePage.close();
+        await page.close();
+        await browser.close();
         return;
       } else {
         await samplePage.exposeFunction("saveBufferToFile", saveBufferToFile);
