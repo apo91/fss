@@ -29,6 +29,18 @@ const saveBufferToFile = async (strbuf, targetFile) => {
   }
 };
 
+const formatRegex = format => {
+  formatRegex.cache = formatRegex.cache || {};
+  const existingRegex = formatRegex.cache[format];
+  if (existingRegex) {
+    return existingRegex;
+  } else {
+    const newRegex = new RegExp(`(\.${format})+$`);
+    formatRegex.cache[format] = newRegex;
+    return newRegex;
+  }
+};
+
 (async () => {
   const browser = await puppeteer.launch();
   const page = await browser.newPage();
@@ -52,10 +64,6 @@ const saveBufferToFile = async (strbuf, targetFile) => {
       const samplePage = await browser.newPage();
       bindPageEventListeners(samplePage);
       await samplePage.goto(url);
-      const title = await samplePage.$eval(
-        "#single_sample_header > a:last-child",
-        e => e.innerText
-      );
       const author = await samplePage.$eval("#sound_author", e => e.innerText);
       console.log(`- Author: "${author}"`);
       const id = url
@@ -64,9 +72,6 @@ const saveBufferToFile = async (strbuf, targetFile) => {
         .filter(s => s.length > 0)
         .reverse()[0];
       console.log(`- Id: "${id}"`);
-      console.log(`- Raw sample title: "${title}"`);
-      const sanitizedTitle = title.split(/\s+/).join("_");
-      console.log(`- Sanitized title: "${sanitizedTitle}"`);
       const downloadUrl = await samplePage.$eval(
         "#download_button",
         e => e.href
@@ -74,6 +79,16 @@ const saveBufferToFile = async (strbuf, targetFile) => {
       console.log(`- Download url: "${downloadUrl}"`);
       const format = downloadUrl.split(".").reverse()[0];
       console.log(`- Format: "${format}"`);
+      const title = await samplePage.$eval(
+        "#single_sample_header > a:last-child",
+        e => e.innerText
+      );
+      console.log(`- Raw sample title: "${title}"`);
+      const sanitizedTitle = title
+        .split(/\s+/)
+        .join("_")
+        .replace(formatRegex(format), "");
+      console.log(`- Sanitized title: "${sanitizedTitle}"`);
       const filename = `${author}-${id}-${sanitizedTitle}.${format}`.toLowerCase();
       const filepath = `${config.samplesFolder}\\${filename}`;
       console.log(`- Filepath: "${filepath}"`);
