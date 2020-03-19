@@ -85,6 +85,8 @@ const formatRegex = format => {
       );
       console.log(`- Raw sample title: "${title}"`);
       const sanitizedTitle = title
+        .replace("'", "")
+        .replace(/[^A-Za-z0-9]+/g, " ")
         .split(/\s+/)
         .join("_")
         .replace(formatRegex(format), "");
