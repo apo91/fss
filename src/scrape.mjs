@@ -52,7 +52,11 @@ const formatRegex = format => {
   console.log("- Signing in");
   await page.click('input[value="login"]');
   await page.waitFor("#account_user");
-  for (let pageIndex = 1; pageIndex <= config.maxPagesToScrape; pageIndex++) {
+  for (
+    let pageIndex = config.startPage;
+    pageIndex < config.startPage + config.maxPagesToScrape;
+    pageIndex++
+  ) {
     await page.goto(
       `https://freesound.org/search/?q=&s=created+desc&g=&advanced=1&f=duration%3A[0+TO+6]&page=${pageIndex}#sound`
     );
